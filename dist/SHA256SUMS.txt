@@ -1,0 +1,1 @@
+520bf22fdaae321eaa3c8f192421e8fc6561acbae54aa1bb0ee20e4db76c056b  dist/openbiliclaw-bridge-kit-1.0.0.zip

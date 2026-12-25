@@ -1,0 +1,34 @@
+#!/bin/sh
+# OpenBiliClaw Agent Bridge CLI launcher (agent-bridge/v2).
+#
+# Install: copy this file into <OpenBiliClaw>/scripts/ and chmod +x it.
+# Or run from this kit:  OBC_ROOT=/path/to/OpenBiliClaw ./scripts/obc-bridge ...
+#
+# Python resolution (first hit wins):
+#   $OBC_PYTHON
+#   <repo>/.venv/bin/python-signed   (workaround for hardened host Python on macOS)
+#   <repo>/.venv/bin/python
+#   $PYTHON, then python3
+#
+# The CLI is the upstream `openbiliclaw.integrations.openclaw.cli` entry point.
+set -eu
+
+die() { echo "obc-bridge: $*" >&2; exit 2; }
+
+SELF_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+ROOT=${OBC_ROOT:-$(CDPATH= cd -- "$SELF_DIR/.." && pwd)}
+[ -d "$ROOT" ] || die "OpenBiliClaw root not found: $ROOT (set OBC_ROOT)"
+[ -f "$ROOT/src/openbiliclaw/integrations/openclaw/cli.py" ] || die "not an OpenBiliClaw checkout: $ROOT (set OBC_ROOT or copy this file into <OpenBiliClaw>/scripts/)"
+
+PY=${OBC_PYTHON:-}
+if [ -z "$PY" ]; then
+  for c in "$ROOT/.venv/bin/python-signed" "$ROOT/.venv/bin/python"; do
+    if [ -x "$c" ]; then PY=$c; break; fi
+  done
+fi
+if [ -z "$PY" ]; then PY=${PYTHON:-python3}; fi
+command -v "$PY" >/dev/null 2>&1 || [ -x "$PY" ] || die "python not found: $PY (set OBC_PYTHON)"
+
+# OpenBiliClaw reads config.toml / runtime files relative to the repo root.
+cd "$ROOT"
+exec "$PY" -m openbiliclaw.integrations.openclaw.cli "$@"

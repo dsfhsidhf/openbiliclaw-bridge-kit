@@ -1,0 +1,9 @@
+#!/bin/sh
+# OpenBiliClaw Agent Bridge self-check: capabilities + doctor.
+# Install beside obc-bridge (typically <OpenBiliClaw>/scripts/).
+set -eu
+SELF_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+BRIDGE=${OBC_BRIDGE:-$SELF_DIR/obc-bridge}
+"$BRIDGE" capabilities
+echo
+"$BRIDGE" doctor
